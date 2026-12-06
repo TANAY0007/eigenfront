@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EIGENFRONT | Computational Exploration of Matter and Quantum Phenomena</title>
+  <meta name="description" content="EIGENFRONT is an interactive 8-chapter computational physics and quantum mechanics simulator with 18 labs, 3D WebGL atoms, hydrogenic orbitals, quantum tunneling, and NIST CODATA 2022 benchmarks." />
+  <meta name="keywords" content="EIGENFRONT, quantum physics simulator, atomic physics, Schrödinger equation, quantum tunneling, hydrogen orbitals, Rutherford scattering" />
+  <link rel="canonical" href="https://TANAY0007.github.io/eigenfront/" />
+  <meta property="og:title" content="EIGENFRONT | Computational Exploration of Matter and Quantum Phenomena" />
+  <meta property="og:description" content="Interactive 8-chapter computational physics observatory featuring 18 experiments, 3D WebGL models, and 29 automated physics benchmarks." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://TANAY0007.github.io/eigenfront/" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2304070e'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='10' fill='none' stroke='%2338bdf8' stroke-width='2.5' transform='rotate(30 32 32)'/%3E%3Cellipse cx='32' cy='32' rx='24' ry='10' fill='none' stroke='%23818cf8' stroke-width='2.5' transform='rotate(-30 32 32)'/%3E%3Ccircle cx='32' cy='32' r='5' fill='%23fbbf24'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body data-learning-mode="advanced">
+  <!-- Center-Screen Startup Intro Animation -->
+  <div id="introSplash" class="intro-splash" role="dialog" aria-label="EIGENFRONT Startup Sequence">
+    <div class="intro-stage">
+      <div class="intro-atom" aria-hidden="true">
+        <span class="intro-ring ir-1"></span>
+        <span class="intro-ring ir-2"></span>
+        <span class="intro-ring ir-3"></span>
+        <span class="intro-wave"></span>
+        <span class="intro-core"></span>
+      </div>
+      <div class="intro-title">EIGENFRONT</div>
+      <p class="intro-sub">Computational Exploration of Matter and Quantum Phenomena</p>
+      <div class="intro-progress" aria-hidden="true"><span class="intro-bar"></span></div>
+      <button id="skipIntroBtn" class="intro-skip" type="button">Enter Observatory →</button>
+    </div>
+  </div>
+
+  <!-- Ambient Scientific Coordinate & Nebula Backdrop -->
+  <div class="sci-backdrop" aria-hidden="true"></div>
+
+  <!-- Top Navigation Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-emblem" aria-hidden="true">
+        <span class="orbit-ring ring-1"></span>
+        <span class="orbit-ring ring-2"></span>
+        <span class="orbit-ring ring-3"></span>
+        <span class="brand-core"></span>
+      </div>
+      <div class="brand-copy">
+        <div class="brand-title-row">
+          <h1>EIGENFRONT</h1>
+          <span class="version-pill mono"></span>
+        </div>
+        <p class="subtitle">Computational Exploration of Matter and Quantum Phenomena</p>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <div class="mode-switch" role="group" aria-label="Learning Mode">
+        <button id="modeExploreBtn" class="mode-btn" type="button" data-mode="explore">Explore</button>
+        <button id="modeAdvancedBtn" class="mode-btn active" type="button" data-mode="advanced">Advanced</button>
+      </div>
+      <button id="openTimelineBtn" class="btn-nav-pill" type="button">⧖ Timeline</button>
+      <button id="openChallengeBtn" class="btn-nav-pill" type="button">◎ Challenges</button>
+      <button id="openNotebookBtn" class="btn-nav-pill" type="button">▤ Notebook</button>
+      <button id="openBenchmarksBtn" class="btn-ghost" type="button">✓ Benchmarks</button>
+      <button id="openConstantsBtn" class="btn-outline" type="button">⚛ Constants</button>
+      <button id="openAboutBtn" class="btn-nav-pill" type="button">ⓘ About</button>
+    </div>
+  </header>
+
+  <!-- Chapter Navigation Strip (Chapters 01–08) -->
+  <nav class="chapter-nav" aria-label="Physics Chapters">
+    <button class="chapter-btn active" data-chapter="1"><span class="ch-num">01</span> Subatomic Discovery</button>
+    <button class="chapter-btn" data-chapter="2"><span class="ch-num">02</span> Classical &amp; Scattering</button>
+    <button class="chapter-btn" data-chapter="3"><span class="ch-num">03</span> Quantum Revolution</button>
+    <button class="chapter-btn" data-chapter="4"><span class="ch-num">04</span> Bohr &amp; Spectra</button>
+    <button class="chapter-btn" data-chapter="5"><span class="ch-num">05</span> Waves &amp; Uncertainty</button>
+    <button class="chapter-btn" data-chapter="6"><span class="ch-num">06</span> Quantum Model</button>
+    <button class="chapter-btn" data-chapter="7"><span class="ch-num">07</span> Quantum Dynamics</button>
+    <button class="chapter-btn" data-chapter="8"><span class="ch-num">08</span> Interference</button>
+  </nav>
+
+  <!-- Active Context Status Strip -->
+  <div class="status-strip">
+    <span id="activeBreadcrumb" class="mono">CH 01 • SUBATOMIC DISCOVERY • MILLIKAN OIL DROP LAB</span>
+    <span class="status-hints mono">Space: Play/Pause &nbsp;|&nbsp; R: Reset Lab &nbsp;|&nbsp; Local 2D Engine • CDN 3D/Fonts</span>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="workspace">
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 1: SUBATOMIC DISCOVERY                                    -->
+    <!-- ================================================================= -->
+    <section id="chapter-1" class="chapter-section active">
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-subtab="millikan">1A • Millikan Oil Drop</button>
+        <button class="subtab-btn" data-subtab="deflection">1B • Particle &amp; Ray Deflection</button>
+        <button class="subtab-btn" data-subtab="dalton">1C • Dalton 3D &amp; Subatomic Reference</button>
+      </div>
+
+      <!-- 1A: MILLIKAN OIL DROP -->
+      <div id="subtab-millikan" class="subtab-content active">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-millikan">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Millikan's Oil Drop Experiment (1909–1913)</h2>
+                  <span class="sim-badge badge-numerical">Analytical + Numerical Dynamics</span>
+                </div>
+                <p class="challenge-badge">Physical equation: F<sub>net</sub> = |q|E − mg − 6πηrv (upward positive). Balance gravity against the downward field E acting on q = −ne.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="millikan" data-action="toggle-play">⏸ Pause</button>
+                <button class="btn-tool" data-sim="millikan" data-action="step">⏭ Step</button>
+                <button class="btn-tool" data-sim="millikan" data-action="reset">↺ Reset</button>
+                <button class="btn-tool" data-sim="millikan" data-action="notebook">▤ Log</button>
+                <button class="btn-tool" data-sim="millikan" data-action="csv">↓ CSV</button>
+                <button class="btn-tool" data-sim="millikan" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="millikanCanvas" aria-label="Millikan Oil Drop Chamber"></canvas>
+            </div>
+            <div id="millikanLimitWarn" class="warning-strip" style="display:none;"></div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Effective Weight (mg<sub>eff</sub>)</span><span id="readoutMg" class="metric-value">0.00 × 10⁻¹⁴ N</span></div>
+              <div class="metric"><span class="metric-label">Electric Force (|q|E)</span><span id="readoutQe" class="metric-value accent">0.00 × 10⁻¹⁴ N</span></div>
+              <div class="metric"><span class="metric-label">Physical Velocity v<sub>y</sub> (+↑)</span><span id="readoutVel" class="metric-value">0.0000 mm/s</span></div>
+              <div class="metric"><span class="metric-label">Droplet State</span><span id="readoutStatus" class="metric-value status-warn">FALLING</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <div class="panel-head">
+                <h3>Apparatus Controls</h3>
+                <button class="btn-collapse" type="button" aria-label="Toggle Controls">−</button>
+              </div>
+              <div class="panel-content">
+                <div class="control-group">
+                  <div class="control-head">
+                    <label for="sliderE">Electric Field E (×10⁴ V/m, ↓)</label>
+                    <input type="number" id="numE" class="sync-num" min="0" max="65" step="0.01" value="0" />
+                  </div>
+                  <input type="range" id="sliderE" min="0" max="65" step="0.01" value="0" />
+                </div>
+                <div class="control-group">
+                  <div class="control-head">
+                    <label for="sliderM">Droplet Mass m (×10⁻¹⁵ kg)</label>
+                    <input type="number" id="numM" class="sync-num" min="0.5" max="10.0" step="0.1" value="4.9" />
+                  </div>
+                  <input type="range" id="sliderM" min="0.5" max="10.0" step="0.1" value="4.9" />
+                </div>
+                <div class="control-group">
+                  <div class="control-head">
+                    <label for="sliderN">Excess Electrons n (q = −ne)</label>
+                    <input type="number" id="numN" class="sync-num" min="1" max="15" step="1" value="3" />
+                  </div>
+                  <input type="range" id="sliderN" min="1" max="15" step="1" value="3" />
+                </div>
+                <div class="control-group">
+                  <div class="control-head">
+                    <label for="sliderMillikanSpeed">Visual Time Acceleration (×)</label>
+                    <input type="number" id="numMillikanSpeed" class="sync-num" min="1" max="20" step="1" value="6" />
+                  </div>
+                  <input type="range" id="sliderMillikanSpeed" min="1" max="20" step="1" value="6" />
+                </div>
+                <div class="control-group checkbox-row adv-only">
+                  <input type="checkbox" id="checkMillikanAdv" />
+                  <label for="checkMillikanAdv">Include Air Buoyancy &amp; Cunningham Slip Correction</label>
+                </div>
+                <div class="preset-row">
+                  <button id="autoBalanceBtn" class="btn-primary" type="button">⚡ Auto-Balance</button>
+                  <button id="presetMillikan1" class="btn-small" type="button">1e⁻ Drop</button>
+                  <button id="presetMillikan5" class="btn-small" type="button">5e⁻ Drop</button>
+                </div>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Live Physical Calculations &amp; Equations</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">v(t) = v<sub>∞</sub> + (v₀ − v<sub>∞</sub>)·e<sup>−t/τ</sup> &nbsp;|&nbsp; v<sub>∞</sub> = (|q|E − mg<sub>eff</sub>) / b</p>
+                <div class="calc-row"><span>Signed Charge q = −ne:</span><strong id="calcQ" class="mono accent">−4.807 × 10⁻¹⁹ C</strong></div>
+                <div class="calc-row"><span>Exact Balance Field E<sub>bal</sub>:</span><strong id="calcEbal" class="mono accent">9.997 × 10⁴ V/m</strong></div>
+                <div class="calc-row"><span>Terminal Velocity v<sub>∞</sub> (+↑):</span><strong id="calcVterm" class="mono">−0.1284 mm/s</strong></div>
+                <div class="calc-row"><span>Droplet Radius r (ρ = 886 kg/m³):</span><strong id="calcRadius" class="mono">1.097 μm</strong></div>
+                <div class="calc-row"><span>Physical Elapsed Time t<sub>phys</sub>:</span><strong id="calcMillikanTime" class="mono">0.00 s</strong></div>
+              </div>
+            </details>
+
+            <details class="lab-dropdown">
+              <summary>Complete Scientific Guide, Assumptions &amp; References</summary>
+              <div class="dropdown-body doc-sections">
+                <p><strong>Introduction &amp; History:</strong> Robert A. Millikan and Harvey Fletcher (1909–1913) measured discrete electric charges on oil droplets ionized by X-rays inside a parallel-plate capacitor, proving charge is quantized in integer multiples of <code>e = 1.602176634 × 10⁻¹⁹ C</code>.</p>
+                <p><strong>Physical Principles &amp; Procedure:</strong> Set <code>E = 0</code> to watch the droplet settle downward at its exact Stokes terminal velocity <code>v<sub>∞</sub> = −mg / (6πηr)</code>. Increase <code>E</code> (pointing downward from the +V top plate) so upward electrostatic force <code>qE = (−ne)(−E) = +neE</code> halts the drop. Note that visual playback can be accelerated (1×–20×) while all telemetry reports true physical time and velocity.</p>
+                <p class="adv-only"><strong>Assumptions &amp; Limitations:</strong> Basic mode uses Stokes drag in dry air (<code>η = 1.81 × 10⁻⁵ Pa·s</code>) for a rigid sphere (<code>ρ = 886 kg/m³</code>). Enable Advanced mode to include air buoyancy (<code>ρ<sub>air</sub> = 1.204 kg/m³</code>) and the Cunningham slip correction factor <code>C<sub>c</sub> = 1 + (λ<sub>mfp</sub>/r)(1.257 + 0.4 e<sup>−1.1r/λ<sub>mfp</sub></sup>)</code> with mean free path <code>λ<sub>mfp</sub> = 66 nm</code>. Brownian thermal agitation and plate-edge fringing are neglected.</p>
+                <p><strong>References:</strong> <a href="https://journals.aps.org/pr/abstract/10.1103/PhysRev.2.109" target="_blank" rel="noopener">Millikan, Phys. Rev. 2, 109 (1913)</a> • <a href="https://physics.nist.gov/cuu/Constants/" target="_blank" rel="noopener">NIST CODATA 2022</a>.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1B: PARTICLE & RAY DEFLECTION -->
+      <div id="subtab-deflection" class="subtab-content">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-deflection">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Particle &amp; Ray Deflection Chamber</h2>
+                  <span class="sim-badge badge-analytical">Three-Region Analytical Kinematics</span>
+                </div>
+                <p class="challenge-badge">Centralized geometry: 5 cm field-free entry → 10 cm uniform E-field plates (±2.5 cm gap) → 10 cm exit drift. Plate collisions halt beams accurately.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button id="fireRayBtn" class="btn-tool accent-tool" type="button">▶ Fire Pulse</button>
+                <button class="btn-tool" data-sim="deflection" data-action="reset">↺ Reset</button>
+                <button class="btn-tool" data-sim="deflection" data-action="notebook">▤ Log</button>
+                <button class="btn-tool" data-sim="deflection" data-action="csv">↓ CSV</button>
+                <button class="btn-tool" data-sim="deflection" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="deflectionCanvas" aria-label="Particle Deflection Chamber"></canvas>
+            </div>
+            <div id="deflectionRelWarn" class="warning-strip" style="display:none;"></div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Active Species</span><span id="beamName" class="metric-value">All 4 Species</span></div>
+              <div class="metric"><span class="metric-label">Specific Charge (q/m)</span><span id="beamQm" class="metric-value accent">Species Dependent</span></div>
+              <div class="metric"><span class="metric-label">Plate Exit Deflection y</span><span id="beamExitY" class="metric-value">0.00 mm</span></div>
+              <div class="metric"><span class="metric-label">Collision / Status</span><span id="beamDir" class="metric-value status-ok">Clear Exit</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Beam &amp; Plate Controls</h3>
+              <div class="control-group">
+                <label for="beamSelect">Particle / Ray Source</label>
+                <select id="beamSelect" class="styled-select">
+                  <option value="all" selected>Compare All Species Simultaneously</option>
+                  <option value="cathode">Cathode Ray / β⁻ (Electron e⁻)</option>
+                  <option value="anode">Canal / Anode Ray (¹H⁺ Proton)</option>
+                  <option value="alpha">Alpha Particle (⁴He²⁺)</option>
+                  <option value="gamma">Gamma Ray / Photon (γ)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="deflectionScaleMode">Comparison Scale Mode</label>
+                <select id="deflectionScaleMode" class="styled-select">
+                  <option value="true" selected>True Physical Scale (1× — Unmodified)</option>
+                  <option value="magnified">Magnified Ion Overlay (Heavy Ions ×100 Disclosed)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderField">Electric Field E (kV/m, +Top)</label>
+                  <input type="number" id="numField" class="sync-num" min="-25" max="25" step="0.5" value="5.0" />
+                </div>
+                <input type="range" id="sliderField" min="-25" max="25" step="0.5" value="5.0" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderBeamV">Injection Speed v<sub>x</sub> (×10⁷ m/s)</label>
+                  <input type="number" id="numBeamV" class="sync-num" min="0.5" max="6.0" step="0.1" value="2.5" />
+                </div>
+                <input type="range" id="sliderBeamV" min="0.5" max="6.0" step="0.1" value="2.5" />
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Three-Region Kinematics &amp; Kinetic Energy</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">Region 1 (0–5 cm): y = 0 &nbsp;|&nbsp; Region 2 (5–15 cm): y = ½(qE<sub>y</sub>/m)[(x−x<sub>in</sub>)/v<sub>x</sub>]²</p>
+                <div class="calc-row"><span>Electron Kinetic Energy (½m<sub>e</sub>v²):</span><strong id="beamKeE" class="mono accent">1.78 keV</strong></div>
+                <div class="calc-row"><span>Proton Kinetic Energy (½m<sub>p</sub>v²):</span><strong id="beamKeP" class="mono">3.26 MeV</strong></div>
+                <div class="calc-row"><span>Lorentz Factor γ = (1−v²/c²)<sup>−½</sup>:</span><strong id="beamGamma" class="mono">1.0035</strong></div>
+              </div>
+            </details>
+
+            <details class="lab-dropdown">
+              <summary>Origins, Canal Rays, Assumptions &amp; References</summary>
+              <div class="dropdown-body doc-sections">
+                <ul class="symbol-list">
+                  <li><strong>Cathode Rays vs. β⁻ Particles:</strong> Both are electrons (<code>e⁻</code>), differing in origin: cathode rays come from atomic ionization/thermionic emission in discharge tubes, whereas β⁻ particles originate from weak-force nuclear decay.</li>
+                  <li><strong>Canal / Anode Rays (Goldstein, 1886):</strong> Positive gas ions whose <code>q/m</code> depends on the residual gas (here modeled as <code>¹H⁺</code>, the lightest positive ion).</li>
+                  <li><strong>Photons (γ):</strong> Zero charge and zero invariant mass (<code>m₀ = 0</code>); <code>q/m</code> is undefined (<code>0/0</code>) and classical Lorentz force is strictly zero.</li>
+                  <li><strong>Limitations:</strong> Nonrelativistic kinematics (flagged when <code>v/c &gt; 0.1</code>); sharp ideal plate edges without fringing fields.</li>
+                </ul>
+                <p><strong>References:</strong> <a href="https://history.aip.org/exhibits/electron/" target="_blank" rel="noopener">Thomson (1897), Phil. Mag. 44, 293</a> • <a href="https://openstax.org/books/university-physics-volume-2/pages/5-6-electric-field-lines" target="_blank" rel="noopener">OpenStax University Physics Vol. 2</a>.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 1C: DALTON 3D & SUBATOMIC PARTICLES REFERENCE -->
+      <div id="subtab-dalton" class="subtab-content">
+        <div class="dalton-grid">
+          <div class="sim-card" id="stage-dalton3d">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Dalton's Atomic Sphere Model (1808)</h2>
+                  <span class="sim-badge badge-schematic">Historical Conceptual Model</span>
+                </div>
+                <p class="challenge-badge">Drag to rotate &amp; scroll to zoom. Represents Dalton's 1808 hypothesis of indivisible elemental spheres.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="dalton3d" data-action="toggle-play">⏸ Pause</button>
+                <button class="btn-tool" data-sim="dalton3d" data-action="reset-cam">⌖ Cam</button>
+                <button class="btn-tool" data-sim="dalton3d" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap canvas-3d" id="dalton3dContainer"></div>
+            <div class="info-block">
+              <p><strong>Historical Motivation:</strong> John Dalton (1808) unified Lavoisier's Law of Conservation of Mass, Proust's Law of Definite Proportions, and his own Law of Multiple Proportions by proposing that chemical elements consist of indivisible, species-identical atoms.</p>
+              <p style="margin-top:8px;"><strong>What Survived vs. Disproved:</strong> Whole-number stoichiometric combinations remain foundational in chemistry. Indivisibility and identical atomic masses per element were overturned by electrons (1897), radioactivity (1896), and isotopes (Thomson &amp; Aston, 1913–1919).</p>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h2>Subatomic Particles Reference (NIST CODATA 2022)</h2>
+            <p class="muted" style="margin-bottom:10px; font-size:0.84rem;">Distinguishing elementary Standard Model particles from composite bound states (nucleons and nuclei).</p>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr><th>Species</th><th>Type</th><th>Charge (C)</th><th>Invariant Mass (kg)</th><th>q/m (C/kg)</th><th>Discovery Attribution</th></tr>
+                </thead>
+                <tbody>
+                  <tr><td>Electron (e⁻ / β⁻)</td><td><span class="tag-elem">Elementary</span></td><td class="mono">−1.60218 × 10⁻¹⁹</td><td class="mono">9.10938 × 10⁻³¹</td><td class="mono">−1.75882 × 10¹¹</td><td>J.J. Thomson (1897)</td></tr>
+                  <tr><td>Photon (γ)</td><td><span class="tag-elem">Elementary</span></td><td class="mono">0</td><td class="mono">0 (massless)</td><td class="mono status-warn">Undefined (0/0)</td><td>Planck (1900) / Einstein (1905)</td></tr>
+                  <tr><td>Proton (p⁺ / ¹H⁺)</td><td><span class="tag-comp">Composite (uud)</span></td><td class="mono">+1.60218 × 10⁻¹⁹</td><td class="mono">1.67262 × 10⁻²⁷</td><td class="mono">+9.57883 × 10⁷</td><td>Rutherford (1917–1920)*</td></tr>
+                  <tr><td>Neutron (n⁰)</td><td><span class="tag-comp">Composite (udd)</span></td><td class="mono">0</td><td class="mono">1.67493 × 10⁻²⁷</td><td class="mono">0</td><td>James Chadwick (1932)</td></tr>
+                  <tr><td>Alpha (⁴He²⁺)</td><td><span class="tag-comp">Composite (2p+2n)</span></td><td class="mono">+3.20435 × 10⁻¹⁹</td><td class="mono">6.64466 × 10⁻²⁷</td><td class="mono">+4.82245 × 10⁷</td><td>Rutherford &amp; Royds (1908)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="muted" style="margin-top:10px; font-size:0.8rem;">*Note: Eugen Goldstein observed positive <em>canal rays</em> in gas-discharge tubes in 1886 (species-dependent ions), whereas Ernest Rutherford identified the hydrogen nucleus as a universal nuclear constituent and named the <strong>proton</strong> in 1917–1920.</p>
+            <details class="lab-dropdown" style="margin-top:14px;" open>
+              <summary>Evolution of Atomic Models (Quick Comparison)</summary>
+              <div class="dropdown-body">
+                <div class="table-wrap" style="margin-top:0;">
+                  <table class="data-table">
+                    <thead><tr><th>Model</th><th>Core Picture</th><th>Key Experimental Driver</th></tr></thead>
+                    <tbody>
+                      <tr><td>Dalton (1808)</td><td>Indivisible solid sphere</td><td>Laws of chemical proportions</td></tr>
+                      <tr><td>Thomson (1904)</td><td>Positive sphere + embedded e⁻</td><td>Discovery of electron (e/m)</td></tr>
+                      <tr><td>Rutherford (1911)</td><td>Tiny dense nucleus + orbiting e⁻</td><td>Gold-foil α back-scattering</td></tr>
+                      <tr><td>Bohr (1913)</td><td>Quantized circular shells</td><td>Discrete H emission lines</td></tr>
+                      <tr><td>Quantum (1926+)</td><td>3D wavefunctions ψ(r,θ,φ)</td><td>Wave duality &amp; uncertainty</td></tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 2: CLASSICAL MODELS & SCATTERING                          -->
+    <!-- ================================================================= -->
+    <section id="chapter-2" class="chapter-section">
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-subtab="rutherford">2A • Rutherford 3D Scattering</button>
+        <button class="subtab-btn" data-subtab="thomson">2B • Thomson 3D vs. Rutherford</button>
+        <button class="subtab-btn" data-subtab="scale">2C • Atomic &amp; Nuclear Scale</button>
+      </div>
+
+      <!-- 2A: RUTHERFORD 3D -->
+      <div id="subtab-rutherford" class="subtab-content active">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-rutherford3d">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Rutherford 3D Coulomb Scattering (1911)</h2>
+                  <span class="sim-badge badge-analytical">3D Analytical Hyperbola</span>
+                </div>
+                <p class="challenge-badge">Dynamic domain extent adapts automatically so trajectories never clip (even at K = 1.5 MeV, b = 150 fm). Includes asymptotes, r<sub>min</sub> marker &amp; fm scale.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="rutherford3d" data-action="toggle-play">⏸ Pause</button>
+                <button class="btn-tool" data-sim="rutherford3d" data-action="reset">↺ Clear</button>
+                <button class="btn-tool" data-sim="rutherford3d" data-cam="top">Top</button>
+                <button class="btn-tool" data-sim="rutherford3d" data-cam="side">Side</button>
+                <button class="btn-tool" data-sim="rutherford3d" data-cam="iso">Iso</button>
+                <button class="btn-tool" data-sim="rutherford3d" data-action="notebook">▤ Log</button>
+                <button class="btn-tool" data-sim="rutherford3d" data-action="csv">↓ CSV</button>
+                <button class="btn-tool" data-sim="rutherford3d" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap canvas-3d" id="rutherford3dContainer"></div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Head-On Closest (r₀)</span><span id="ruthR0" class="metric-value accent">41.37 fm</span></div>
+              <div class="metric"><span class="metric-label">Actual Closest (r<sub>min</sub>)</span><span id="ruthRmin" class="metric-value">65.72 fm</span></div>
+              <div class="metric"><span class="metric-label">Scattering Angle (θ)</span><span id="ruthTheta" class="metric-value status-ok">54.7°</span></div>
+              <div class="metric"><span class="metric-label">Domain Extent / Regime</span><span id="ruthType" class="metric-value status-warn">DEFLECTED</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Scattering Controls</h3>
+              <div class="control-group">
+                <label for="selectRuthZ">Target Nucleus (Z)</label>
+                <select id="selectRuthZ" class="styled-select">
+                  <option value="79" selected>Gold (¹⁹⁷Au, Z = 79)</option>
+                  <option value="47">Silver (¹⁰⁸Ag, Z = 47)</option>
+                  <option value="29">Copper (⁶⁴Cu, Z = 29)</option>
+                  <option value="13">Aluminum (²⁷Al, Z = 13)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderRuthK">α Kinetic Energy K (MeV)</label>
+                  <input type="number" id="numRuthK" class="sync-num" min="1.5" max="20.0" step="0.1" value="5.5" />
+                </div>
+                <input type="range" id="sliderRuthK" min="1.5" max="20.0" step="0.1" value="5.5" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderRuthB">Impact Parameter b (fm)</label>
+                  <input type="number" id="numRuthB" class="sync-num" min="0" max="150" step="1" value="40" />
+                </div>
+                <input type="range" id="sliderRuthB" min="0" max="150" step="1" value="40" />
+              </div>
+              <div class="preset-row">
+                <button id="ruthFireBtn" class="btn-primary" type="button">▶ Fire α</button>
+                <button id="ruthSprayBtn" class="btn-small" type="button">Beam Fan</button>
+                <button id="ruthHeadOnBtn" class="btn-small" type="button">Head-On (b=0)</button>
+                <button id="ruth90Btn" class="btn-small" type="button">90° (b=r₀/2)</button>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Analytical Hyperbola &amp; Conservation Laws</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">r₀ = 2kZe² / K &nbsp;|&nbsp; θ = 2·arctan(r₀ / 2b) &nbsp;|&nbsp; r<sub>min</sub> = r₀/2 + √[(r₀/2)² + b²]</p>
+                <div class="calc-row"><span>Eccentricity ε = √[1 + (2b/r₀)²]:</span><strong id="ruthEcc" class="mono accent">2.18</strong></div>
+                <div class="calc-row"><span>Angular Momentum L = b√(2m<sub>α</sub>K):</span><strong id="ruthAngMom" class="mono">0.00 × 10⁻³⁴ J·s</strong></div>
+                <div class="calc-row"><span>Potential Energy at r<sub>min</sub> (U<sub>max</sub>):</span><strong id="ruthUmin" class="mono">0.00 MeV</strong></div>
+                <div class="calc-row"><span>Residual Kinetic Energy at r<sub>min</sub>:</span><strong id="ruthKmin" class="mono status-ok">0.00 MeV</strong></div>
+              </div>
+            </details>
+
+            <details class="lab-dropdown">
+              <summary>Model Assumptions, Strong-Force Limit &amp; References</summary>
+              <div class="dropdown-body doc-sections">
+                <ul class="symbol-list">
+                  <li><strong>Visual Disclosure:</strong> The golden sphere marking the nucleus is visually enlarged for visibility; exact physical distances (<code>r₀</code>, <code>r<sub>min</sub></code>) are indicated by rings and coordinate ticks in fm.</li>
+                  <li><strong>Assumptions:</strong> Stationary point nucleus (recoil neglected; valid when <code>m<sub>target</sub> ≫ m<sub>α</sub></code>) and pure electrostatic Coulomb repulsion.</li>
+                  <li><strong>Limitation:</strong> When <code>r<sub>min</sub> ≲ R<sub>target</sub> + R<sub>α</sub> ≈ 9 fm</code> (high K on light nuclei), the attractive strong nuclear force causes deviations from the Rutherford formula.</li>
+                </ul>
+                <p><strong>Reference:</strong> <a href="https://doi.org/10.1080/14786440508637080" target="_blank" rel="noopener">Rutherford, Phil. Mag. 21, 669 (1911)</a>.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2B: THOMSON 3D -->
+      <div id="subtab-thomson" class="subtab-content">
+        <div class="dalton-grid">
+          <div class="sim-card" id="stage-thomson3d">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Thomson's 3D Plum Pudding Model (1904)</h2>
+                  <span class="sim-badge badge-schematic">Historical Conceptual Model</span>
+                </div>
+                <p class="challenge-badge">Drag to inspect electrons oscillating inside a uniform positive-charge sphere (~10⁻¹⁰ m).</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="thomson3d" data-action="toggle-play">⏸ Pause</button>
+                <button class="btn-tool" data-sim="thomson3d" data-action="reset-cam">⌖ Cam</button>
+                <button class="btn-tool" data-sim="thomson3d" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap canvas-3d" id="thomson3dContainer"></div>
+            <div class="info-block">
+              <p><strong>J.J. Thomson (1904)</strong> modeled neutral atoms as rings of electrons embedded in a diffuse sphere of uniform positive charge. By Gauss's Law, the weak distributed field inside a diffuse sphere cannot deflect fast α-particles beyond tiny fractions of a degree—directly contradicted by Geiger and Marsden's large-angle scattering.</p>
+            </div>
+          </div>
+
+          <div class="panel-box">
+            <h2>Thomson (1904) vs. Rutherford (1911)</h2>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead><tr><th>Criterion</th><th>Thomson Model</th><th>Rutherford Model</th></tr></thead>
+                <tbody>
+                  <tr><td>Positive Charge</td><td>Uniform sphere (~1 Å)</td><td>Compact nucleus (~1–7 fm)</td></tr>
+                  <tr><td>Mass Concentration</td><td>Distributed over atom</td><td>&gt;99.95% inside nucleus</td></tr>
+                  <tr><td>α-Particle Scattering</td><td>Max single deflection &lt; 0.03°</td><td>Matches csc⁴(θ/2) up to 180°</td></tr>
+                  <tr><td>Radiative Stability</td><td>Electrons nearly stationary</td><td>Classically collapses via Larmor loss</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2C: ATOMIC & NUCLEAR SCALE -->
+      <div id="subtab-scale" class="subtab-content">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-scale">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Atomic vs. Nuclear Scale &amp; Empirical Density</h2>
+                  <span class="sim-badge badge-analytical">Analytical Scaling Model</span>
+                </div>
+                <p class="challenge-badge">Explore logarithmic scales from everyday matter (10⁰ m) down to atoms (10⁻¹⁰ m), nuclei (10⁻¹⁵ m), and nucleon charge radii (~0.84 fm).</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="scale" data-action="csv">↓ CSV</button>
+              </div>
+            </div>
+            <div class="scale-stage">
+              <div class="atom-ring" id="scaleAtomRing">
+                <span class="scale-label" id="scaleZoomLabel">Atom Reference: 1.00 Å</span>
+                <div class="nucleus-dot" id="nucleusDot"></div>
+              </div>
+              <div class="log-ruler">
+                <div class="log-node"><span>10⁰ m</span><small>Human</small></div>
+                <div class="log-node"><span>10⁻⁶ m</span><small>Oil Drop</small></div>
+                <div class="log-node active-node"><span>10⁻¹⁰ m</span><small>Atom</small></div>
+                <div class="log-node active-node"><span>10⁻¹⁵ m</span><small>Nucleus</small></div>
+                <div class="log-node"><span>&lt;10⁻¹⁸ m</span><small>Point e⁻ Limit</small></div>
+              </div>
+              <p class="mono muted scale-caption" id="scaleAnalogyText"></p>
+            </div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Nuclear Radius (R)</span><span id="scaleNucR" class="metric-value accent">6.98 fm</span></div>
+              <div class="metric"><span class="metric-label">R<sub>atom</sub> / R<sub>nucleus</sub></span><span id="scaleRadRatio" class="metric-value">14,327×</span></div>
+              <div class="metric"><span class="metric-label">V<sub>atom</sub> / V<sub>nucleus</sub></span><span id="scaleVolRatio" class="metric-value">2.94 × 10¹²</span></div>
+              <div class="metric"><span class="metric-label">Approx. Nuclear Density</span><span id="scaleNucRho" class="metric-value status-ok">2.29 × 10¹⁷ kg/m³</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Scale Parameters</h3>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderScaleA">Mass Number (A = Z + N)</label>
+                  <input type="number" id="numScaleA" class="sync-num" min="1" max="238" step="1" value="197" />
+                </div>
+                <input type="range" id="sliderScaleA" min="1" max="238" step="1" value="197" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderAtomRef">Assumed Atomic Radius R<sub>atom</sub> (Å)</label>
+                  <input type="number" id="numAtomRef" class="sync-num" min="0.5" max="2.6" step="0.05" value="1.44" />
+                </div>
+                <input type="range" id="sliderAtomRef" min="0.5" max="2.6" step="0.05" value="1.44" />
+              </div>
+              <div class="preset-row">
+                <button id="presetScaleH" class="btn-small" type="button">¹H (A=1)</button>
+                <button id="presetScaleC" class="btn-small" type="button">¹²C (A=12)</button>
+                <button id="presetScaleAu" class="btn-small" type="button">¹⁹⁷Au (A=197)</button>
+                <button id="presetScaleU" class="btn-small" type="button">²³⁸U (A=238)</button>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Empirical Nuclear Radius Law &amp; Caveats</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">R = R₀ · A<sup>1/3</sup> &nbsp;(R₀ = 1.20 fm) &nbsp;|&nbsp; ρ ≈ 3u / (4πR₀³)</p>
+                <p>Within this simplified liquid-drop radius model, nuclear density is <em>approximately constant</em> across stable medium-to-heavy nuclei due to short-range strong-force saturation. Light nuclei (e.g., ¹H, ⁴He) and halo nuclei deviate from uniform density, and elementary particles (like electrons and quarks) have no experimentally measured classical spherical radius (upper limits &lt; 10⁻¹⁸ m).</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 3: THE QUANTUM REVOLUTION                                 -->
+    <!-- ================================================================= -->
+    <section id="chapter-3" class="chapter-section">
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-subtab="photoelectric">3A • Photoelectric Effect &amp; I-V Curve</button>
+        <button class="subtab-btn" data-subtab="blackbody">3B • Blackbody &amp; Planck's Law</button>
+        <button class="subtab-btn" data-subtab="maxwell">3C • Maxwell 3D &amp; Larmor Decay</button>
+      </div>
+
+      <!-- 3A: PHOTOELECTRIC EFFECT -->
+      <div id="subtab-photoelectric" class="subtab-content active">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-photoelectric">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Einstein's Photoelectric Effect Lab (1905)</h2>
+                  <span class="sim-badge badge-numerical">Numerical + Analytical I–V</span>
+                </div>
+                <p class="challenge-badge">True 0–100% photon flux (zero flux produces zero photons). Adjust Collector Voltage V<sub>c</sub> (−6 V to +6 V) to trace stopping potential and saturation current.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="photoelectric" data-action="toggle-play">⏸ Pause</button>
+                <button class="btn-tool" data-sim="photoelectric" data-action="reset">↺ Reset</button>
+                <button class="btn-tool" data-sim="photoelectric" data-action="notebook">▤ Log</button>
+                <button class="btn-tool" data-sim="photoelectric" data-action="csv">↓ CSV</button>
+                <button class="btn-tool" data-sim="photoelectric" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="dual-canvas-row">
+              <div class="canvas-wrap compact-h">
+                <canvas id="photoCanvas" aria-label="Phototube Chamber"></canvas>
+              </div>
+              <div class="canvas-wrap compact-h">
+                <canvas id="photoIVCanvas" aria-label="Photocurrent vs Collector Voltage Graph"></canvas>
+              </div>
+            </div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Photon Energy (hν)</span><span id="photoE" class="metric-value accent">3.54 eV</span></div>
+              <div class="metric"><span class="metric-label">Max Kinetic (K<sub>max</sub>)</span><span id="photoKmax" class="metric-value status-ok">1.26 eV</span></div>
+              <div class="metric"><span class="metric-label">Stopping Potential (V₀)</span><span id="photoV0" class="metric-value">1.26 V</span></div>
+              <div class="metric"><span class="metric-label">Photocurrent (I)</span><span id="photoCurrent" class="metric-value status-ok">0.00 μA</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Optical &amp; Collector Controls</h3>
+              <div class="control-group">
+                <label for="selectMetal">Target Metal (Approx. Clean-Surface φ)</label>
+                <select id="selectMetal" class="styled-select">
+                  <option value="2.14">Cesium (Cs) — φ ≈ 2.14 eV</option>
+                  <option value="2.28" selected>Sodium (Na) — φ ≈ 2.28 eV</option>
+                  <option value="2.30">Potassium (K) — φ ≈ 2.30 eV</option>
+                  <option value="4.30">Zinc (Zn) — φ ≈ 4.30 eV</option>
+                  <option value="4.65">Copper (Cu) — φ ≈ 4.65 eV</option>
+                  <option value="5.65">Platinum (Pt) — φ ≈ 5.65 eV</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderPhotoLam">Wavelength λ (nm)</label>
+                  <input type="number" id="numPhotoLam" class="sync-num" min="150" max="750" step="1" value="350" />
+                </div>
+                <input type="range" id="sliderPhotoLam" min="150" max="750" step="1" value="350" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderPhotoInt">Relative Photon Flux (%)</label>
+                  <input type="number" id="numPhotoInt" class="sync-num" min="0" max="100" step="1" value="65" />
+                </div>
+                <input type="range" id="sliderPhotoInt" min="0" max="100" step="1" value="65" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderPhotoV">Collector Voltage V<sub>c</sub> (V)</label>
+                  <input type="number" id="numPhotoV" class="sync-num" min="-6.0" max="6.0" step="0.05" value="1.50" />
+                </div>
+                <input type="range" id="sliderPhotoV" min="-6.0" max="6.0" step="0.05" value="1.50" />
+              </div>
+              <div class="preset-row">
+                <button id="presetPhotoUV" class="btn-small" type="button">Deep UV (250 nm)</button>
+                <button id="presetPhotoStop" class="btn-small" type="button">At −V₀</button>
+                <button id="presetPhotoCutoff" class="btn-small" type="button">Below Threshold</button>
+                <button id="presetPhotoZero" class="btn-small" type="button">0% Flux</button>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Einstein's Equation, Threshold &amp; I–V Model</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">K<sub>max</sub> = hν − φ &nbsp;|&nbsp; V₀ = K<sub>max</sub> / e &nbsp;(for hν ≥ φ)</p>
+                <div class="calc-row"><span>Threshold Wavelength (λ₀ = hc/φ):</span><strong id="photoLam0" class="mono accent">543.8 nm</strong></div>
+                <div class="calc-row"><span>Incident Frequency (ν):</span><strong id="photoFreq" class="mono">8.566 × 10¹⁴ Hz</strong></div>
+                <div class="calc-row"><span>Emission Status:</span><strong id="photoEmitStatus" class="mono status-ok">EMITTING</strong></div>
+                <p style="margin-top:8px;"><strong>Teaching Approximation Disclosure:</strong> The I–V curve uses a smooth linear-to-saturation photoelectron energy distribution (teaching approximation) whose exact cut-off occurs at <code>V<sub>c</sub> = −V₀</code> and whose saturation current scales linearly with photon flux (distinct from total optical power <code>Φ·hν</code>).</p>
+              </div>
+            </details>
+
+            <details class="lab-dropdown">
+              <summary>Work Function Caveats &amp; References</summary>
+              <div class="dropdown-body doc-sections">
+                <p>Published metal work functions depend sensitively on crystal face, oxidation, and surface contamination. Values listed are standard clean polycrystalline averages.</p>
+                <p><strong>References:</strong> <a href="https://doi.org/10.1002/andp.19053220607" target="_blank" rel="noopener">Einstein, Ann. Phys. 17, 132 (1905)</a> • <a href="https://journals.aps.org/pr/abstract/10.1103/PhysRev.7.355" target="_blank" rel="noopener">Millikan, Phys. Rev. 7, 355 (1916)</a>.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3B: BLACKBODY RADIATION -->
+      <div id="subtab-blackbody" class="subtab-content">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-blackbody">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Blackbody Spectral Radiance &amp; Planck's Law (1900)</h2>
+                  <span class="sim-badge badge-analytical">Exact SI Radiance Plot</span>
+                </div>
+                <p class="challenge-badge">Hover over the graph to inspect coordinates! Toggle Linear/Log Y-axis, Auto/Fixed scaling, and optional 3000K / 5778K / 8000K comparison overlays.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="blackbody" data-action="notebook">▤ Log</button>
+                <button class="btn-tool" data-sim="blackbody" data-action="csv">↓ CSV</button>
+                <button class="btn-tool" data-sim="blackbody" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="blackbodyCanvas" aria-label="Blackbody Spectral Radiance Graph"></canvas>
+            </div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Temperature (T)</span><span id="bbTempRead" class="metric-value accent">5778 K</span></div>
+              <div class="metric"><span class="metric-label">Wien Peak (λ<sub>max</sub>)</span><span id="bbPeakLam" class="metric-value status-ok">501.5 nm</span></div>
+              <div class="metric"><span class="metric-label">Total Exitance (σT⁴)</span><span id="bbPower" class="metric-value">63.2 MW/m²</span></div>
+              <div class="metric"><span class="metric-label">Approx. Thermal Color</span><span id="bbColorName" class="metric-value"><span id="bbSwatch" class="color-swatch"></span>Solar White</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Radiator &amp; Graph Controls</h3>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderBBTemp">Temperature T (K)</label>
+                  <input type="number" id="numBBTemp" class="sync-num" min="1500" max="10000" step="50" value="5778" />
+                </div>
+                <input type="range" id="sliderBBTemp" min="1500" max="10000" step="50" value="5778" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderBBMaxLam">Max Wavelength λ<sub>max-axis</sub> (nm)</label>
+                  <input type="number" id="numBBMaxLam" class="sync-num" min="1000" max="4000" step="100" value="2000" />
+                </div>
+                <input type="range" id="sliderBBMaxLam" min="1000" max="4000" step="100" value="2000" />
+              </div>
+              <div class="input-grid" style="margin-bottom:12px;">
+                <div>
+                  <label class="mini-label" for="selectBBScale">Y-Axis Scale</label>
+                  <select id="selectBBScale" class="styled-select">
+                    <option value="linear" selected>Linear (Auto-Fit)</option>
+                    <option value="fixed">Linear (Fixed 40 kW)</option>
+                    <option value="log">Logarithmic (Log₁₀)</option>
+                  </select>
+                </div>
+                <div class="checkbox-row" style="align-self:end; margin-top:5px;">
+                  <input type="checkbox" id="checkBBCompare" />
+                  <label for="checkBBCompare">Multi-T Overlays</label>
+                </div>
+              </div>
+              <div class="preset-row">
+                <button id="presetBBFilament" class="btn-small" type="button">Tungsten 2800K</button>
+                <button id="presetBBSun" class="btn-small" type="button">Sun 5778K</button>
+                <button id="presetBBSirius" class="btn-small" type="button">Sirius 9900K</button>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Planck Quanta Calculator (E = n·hc/λ)</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">B<sub>λ</sub>(λ,T) = (2hc²/λ⁵) / [e<sup>hc/(λk<sub>B</sub>T)</sup> − 1] &nbsp;|&nbsp; M = σT⁴</p>
+                <div class="input-grid">
+                  <div><label class="mini-label" for="planckN">Quanta (n)</label><input type="number" id="planckN" class="mini-input" value="1" min="1" step="1" /></div>
+                  <div><label class="mini-label" for="planckLam">Wavelength λ (nm)</label><input type="number" id="planckLam" class="mini-input" value="500" min="1" step="1" /></div>
+                </div>
+                <div class="calc-row" style="margin-top:10px;"><span>Energy (eV):</span><strong id="planckEvOut" class="mono accent">2.480 eV</strong></div>
+                <div class="calc-row"><span>Energy (J):</span><strong id="planckJOut" class="mono">3.973 × 10⁻¹⁹ J</strong></div>
+                <div class="calc-row"><span>Peak Radiance B<sub>λ</sub>(λ<sub>max</sub>):</span><strong id="bbPeakRad" class="mono">26.4 kW/sr·m²·nm</strong></div>
+              </div>
+            </details>
+
+            <details class="lab-dropdown">
+              <summary>UV Catastrophe &amp; Scientific References</summary>
+              <div class="dropdown-body doc-sections">
+                <p>At long wavelengths (<code>hc ≪ λk<sub>B</sub>T</code>), <code>e<sup>x</sup> − 1 ≈ x</code> so Planck's formula mathematically converges to classical Rayleigh–Jeans (<code>2ck<sub>B</sub>T/λ⁴</code>). At short UV wavelengths, quantized modes freeze out, eliminating the classical divergence. Out-of-range Rayleigh–Jeans regions are explicitly flagged at the top border rather than hidden.</p>
+                <p><strong>References:</strong> <a href="https://physics.nist.gov/cuu/Constants/" target="_blank" rel="noopener">NIST CODATA 2022</a> • Planck (1900), <em>Verh. Dtsch. Phys. Ges.</em> 2, 237.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3C: MAXWELL 3D EMR & LARMOR RADIATIVE DECAY -->
+      <div id="subtab-maxwell" class="subtab-content">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-maxwell3d">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Maxwell 3D EM Wave &amp; Classical Larmor Collapse</h2>
+                  <span class="sim-badge badge-analytical">Quasi-Circular Larmor Decay + 3D Wave</span>
+                </div>
+                <p class="challenge-badge">Quasi-circular Larmor decay: r(t) = a₀·(1 − t/τ)<sup>1/3</sup> with τ ≈ 1.56 × 10⁻¹¹ s (visual playback stretched ~10¹¹× for observation).</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="maxwell3d" data-action="toggle-play">⏸ Pause</button>
+                <button id="maxwellResetBtn" class="btn-tool" data-sim="maxwell3d" data-action="reset">↺ Restart</button>
+                <button class="btn-tool" data-sim="maxwell3d" data-action="reset-cam">⌖ Cam</button>
+                <button class="btn-tool" data-sim="maxwell3d" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="dual-canvas-row">
+              <div class="canvas-wrap canvas-3d compact-h" id="maxwell3dContainer"></div>
+              <div class="canvas-wrap compact-h">
+                <canvas id="maxwellGraphCanvas" aria-label="Larmor Radius and Energy vs Time Graph"></canvas>
+              </div>
+            </div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Larmor Lifetime (τ)</span><span id="mxLifetime" class="metric-value status-warn">1.56 × 10⁻¹¹ s</span></div>
+              <div class="metric"><span class="metric-label">Simulated Physical t</span><span id="mxPhysT" class="metric-value accent">0.00 ps</span></div>
+              <div class="metric"><span class="metric-label">Instantaneous Radius r(t)</span><span id="mxRadiusNow" class="metric-value">1.00 a₀</span></div>
+              <div class="metric"><span class="metric-label">Active Mode</span><span id="mxRegime" class="metric-value">Larmor Decay</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>3D Phenomenon Selector</h3>
+              <div class="control-group">
+                <label for="selectMaxwellMode">Select Maxwell Visualization</label>
+                <select id="selectMaxwellMode" class="styled-select">
+                  <option value="collapse" selected>Classical Larmor Spiral Decay (Quasi-Circular)</option>
+                  <option value="emr">3D Transverse EM Wave (E ⊥ B ⊥ k̂; Normalized Scale)</option>
+                </select>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Relativistic Dispersion: E² = (pc)² + (m₀c²)²</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">For photons (m₀ = 0): E = pc = hν = hc / λ</p>
+                <div class="control-group">
+                  <label for="relLamInput">Photon Wavelength λ (nm)</label>
+                  <input type="number" id="relLamInput" class="mini-input" value="400" min="0.001" step="1" />
+                </div>
+                <div class="calc-row"><span>Photon Energy E = hc/λ:</span><strong id="relEOut" class="mono accent">3.100 eV</strong></div>
+                <div class="calc-row"><span>Photon Momentum p = h/λ:</span><strong id="relPOut" class="mono accent">1.657 × 10⁻²⁷ N·s</strong></div>
+                <div class="calc-row"><span>Invariant Rest Mass m₀:</span><strong class="mono status-ok">0 kg (Strictly Massless)</strong></div>
+              </div>
+            </details>
+
+            <details class="lab-dropdown">
+              <summary>Larmor Derivation, Disclosures &amp; References</summary>
+              <div class="dropdown-body doc-sections">
+                <p>Using the Larmor power formula <code>P = e²a²/(6πε₀c³)</code> with centripetal acceleration <code>a = ke²/(m<sub>e</sub>r²)</code> and orbital energy <code>E = −ke²/(2r)</code> yields <code>dr/dt = −(e⁴)/(12π²ε₀²m<sub>e</sub>²c³r²)</code>, integrating to <code>r(t) = a₀(1 − t/τ)<sup>1/3</sup></code>.</p>
+                <p><strong>Visual Disclosure:</strong> In the 3D EM wave view, electric field <code>E</code> (along +y) and magnetic field <code>B</code> (along +z, satisfying <code>E × B ∥ +x</code>) are drawn at equal visual amplitude for clarity even though in SI units <code>|E| = c|B|</code>.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 4: BOHR, SOMMERFELD & ATOMIC SPECTRA                      -->
+    <!-- ================================================================= -->
+    <section id="chapter-4" class="chapter-section">
+      <div class="lab-grid">
+        <div class="sim-card" id="stage-bohr3d">
+          <div class="sim-header">
+            <div>
+              <div class="title-row">
+                <h2>Bohr &amp; Sommerfeld 3D Atom + Energy-Level Spectrometer</h2>
+                <span class="sim-badge badge-analytical">Analytical Hydrogenic Model</span>
+              </div>
+              <p class="challenge-badge">Single shared radial scale preserves true r<sub>n</sub> ∝ n²/Z ratios without shell overlap. Compare Emission vs. Absorption and optional reduced-mass correction.</p>
+            </div>
+            <div class="sim-toolbar">
+              <button class="btn-tool" data-sim="bohr3d" data-action="toggle-play">⏸ Pause</button>
+              <button class="btn-tool" data-sim="bohr3d" data-action="reset">↺ Reset</button>
+              <button class="btn-tool" data-sim="bohr3d" data-cam="top">Top</button>
+              <button class="btn-tool" data-sim="bohr3d" data-cam="iso">Iso</button>
+              <button class="btn-tool" data-sim="bohr3d" data-action="notebook">▤ Log</button>
+              <button class="btn-tool" data-sim="bohr3d" data-action="csv">↓ CSV</button>
+              <button class="btn-tool" data-sim="bohr3d" data-action="fullscreen">⛶</button>
+            </div>
+          </div>
+
+          <div class="dual-canvas-row">
+            <div class="canvas-wrap canvas-3d compact-h" id="bohr3dContainer"></div>
+            <div class="canvas-wrap compact-h">
+              <canvas id="bohrEnergyCanvas" aria-label="Hydrogenic Energy Level Diagram"></canvas>
+            </div>
+          </div>
+
+          <!-- Calibrated Multi-Zone Spectrum Bar -->
+          <div class="spectrum-panel">
+            <div class="spectrum-labels mono">
+              <span>UV (90–380 nm • False Color)</span>
+              <span>VISIBLE (380–750 nm)</span>
+              <span>IR (750–8000 nm • False Color)</span>
+            </div>
+            <div class="spectrum-track" id="spectrumBar">
+              <div class="spec-zone spec-uv"></div>
+              <div class="spec-zone spec-vis"></div>
+              <div class="spec-zone spec-ir"></div>
+              <div class="spectrum-line" id="spectrumMarker"></div>
+            </div>
+            <div class="spectrum-meta mono">
+              <span id="specProcessTag" class="accent">EMISSION</span>
+              <span id="specSeriesTag">BALMER SERIES (VISIBLE)</span>
+            </div>
+          </div>
+
+          <div class="telemetry-bar cols-4">
+            <div class="metric"><span class="metric-label">Occupied State</span><span id="bohrState" class="metric-value">n = 3</span></div>
+            <div class="metric"><span class="metric-label">Transition |ΔE|</span><span id="bohrDeltaE" class="metric-value accent">1.8897 eV</span></div>
+            <div class="metric"><span class="metric-label">Vacuum Wavelength λ</span><span id="bohrLambda" class="metric-value status-ok">656.11 nm</span></div>
+            <div class="metric"><span class="metric-label">Final Shell Radius r<sub>f</sub></span><span id="bohrRadius" class="metric-value">2.117 Å</span></div>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <div class="panel-box">
+            <h3>Quantum Transition Controls</h3>
+            <div class="input-grid" style="margin-bottom:12px;">
+              <div>
+                <label class="mini-label" for="selectBohrMode">Orbit Geometry</label>
+                <select id="selectBohrMode" class="styled-select">
+                  <option value="bohr" selected>Bohr (Circular)</option>
+                  <option value="sommerfeld">Sommerfeld (Focus Ellipse)</option>
+                </select>
+              </div>
+              <div>
+                <label class="mini-label" for="selectBohrScale">Spatial Scale</label>
+                <select id="selectBohrScale" class="styled-select">
+                  <option value="true" selected>True r ∝ n²/Z (Shared Scale)</option>
+                  <option value="compressed">Visual Linear Spacing</option>
+                </select>
+              </div>
+            </div>
+            <div class="control-group">
+              <div class="control-head">
+                <label for="sliderBohrZ">Hydrogenic Ion (Z)</label>
+                <input type="number" id="numBohrZ" class="sync-num" min="1" max="4" step="1" value="1" />
+              </div>
+              <input type="range" id="sliderBohrZ" min="1" max="4" step="1" value="1" />
+            </div>
+            <div class="input-grid" style="margin-bottom:12px;">
+              <div>
+                <label class="mini-label" for="selectNi">Initial Shell (n<sub>i</sub>)</label>
+                <select id="selectNi" class="styled-select">
+                  <option value="1">n = 1 (K)</option>
+                  <option value="2">n = 2 (L)</option>
+                  <option value="3" selected>n = 3 (M)</option>
+                  <option value="4">n = 4 (N)</option>
+                  <option value="5">n = 5 (O)</option>
+                  <option value="6">n = 6 (P)</option>
+                </select>
+              </div>
+              <div>
+                <label class="mini-label" for="selectNf">Final Shell (n<sub>f</sub>)</label>
+                <select id="selectNf" class="styled-select">
+                  <option value="1">n = 1 (Lyman)</option>
+                  <option value="2" selected>n = 2 (Balmer)</option>
+                  <option value="3">n = 3 (Paschen)</option>
+                  <option value="4">n = 4 (Brackett)</option>
+                  <option value="5">n = 5 (Pfund)</option>
+                  <option value="6">n = 6 (Humphreys)</option>
+                </select>
+              </div>
+            </div>
+            <div class="control-group checkbox-row adv-only">
+              <input type="checkbox" id="checkBohrReduced" />
+              <label for="checkBohrReduced">Apply Finite Nuclear Reduced-Mass Correction (μ)</label>
+            </div>
+            <div class="preset-row">
+              <button id="bohrJumpBtn" class="btn-primary" type="button">⚡ Trigger Transition</button>
+              <button id="presetLymanA" class="btn-small" type="button">Lyman-α (2→1)</button>
+              <button id="presetBalmerA" class="btn-small" type="button">Balmer-α (3→2)</button>
+              <button id="presetBalmerB" class="btn-small" type="button">Absorb (2→4)</button>
+              <button id="presetEqualN" class="btn-small" type="button">Equal (2→2)</button>
+            </div>
+          </div>
+
+          <details class="lab-dropdown" open>
+            <summary>Exact Bohr Equations &amp; Ionization</summary>
+            <div class="dropdown-body">
+              <p class="formula-box">r<sub>n</sub> = a₀·n²/Z &nbsp;|&nbsp; E<sub>n</sub> = −R<sub>y</sub>·Z²/n² &nbsp;|&nbsp; 1/λ = R·Z²|1/n<sub>f</sub>² − 1/n<sub>i</sub>²|</p>
+              <div class="calc-row"><span>Electron Speed in n<sub>f</sub> (v<sub>f</sub>):</span><strong id="bohrVel" class="mono accent">1.094 × 10⁶ m/s</strong></div>
+              <div class="calc-row"><span>Ionization Energy from n<sub>f</sub>:</span><strong id="bohrIon" class="mono">3.401 eV</strong></div>
+              <div class="calc-row"><span>Active Rydberg Constant:</span><strong id="bohrRydUsed" class="mono">R<sub>∞</sub> (Infinite Mass)</strong></div>
+            </div>
+          </details>
+
+          <details class="lab-dropdown">
+            <summary>Sommerfeld Focus Geometry, Limitations &amp; References</summary>
+            <div class="dropdown-body doc-sections">
+              <p>In Sommerfeld's 1916 extension, the nucleus sits at one <strong>focus</strong> of each ellipse (focal offset <code>c = a·ε</code> with <code>b/a = k/n</code>). Transitions between stationary states are quantum jumps, not classical spirals; UV and IR markers on the spectrometer bar use disclosed false-color shading.</p>
+              <p><strong>Reference:</strong> <a href="https://physics.nist.gov/PhysRefData/ASD/lines_form.html" target="_blank" rel="noopener">NIST Atomic Spectra Database</a> • Bohr (1913), <em>Phil. Mag.</em> 26, 1.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 5: MATTER WAVES & UNCERTAINTY                             -->
+    <!-- ================================================================= -->
+    <section id="chapter-5" class="chapter-section">
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-subtab="debroglie">5A • de Broglie 3D Matter Waves</button>
+        <button class="subtab-btn" data-subtab="heisenberg">5B • Heisenberg Uncertainty (Dual-Axis)</button>
+      </div>
+
+      <!-- 5A: DE BROGLIE 3D -->
+      <div id="subtab-debroglie" class="subtab-content active">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-debroglie3d">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>de Broglie 3D Orbital Wave Condition (1924)</h2>
+                  <span class="sim-badge badge-schematic">Historical Wave Schematic</span>
+                </div>
+                <p class="challenge-badge">Wave amplitude represents quantum phase (not a physical zigzag trajectory). Compare Standing vs. Traveling waves and integer vs. fractional n.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="debroglie3d" data-action="toggle-play">⏸ Pause</button>
+                <button class="btn-tool" data-sim="debroglie3d" data-action="reset-cam">⌖ Cam</button>
+                <button class="btn-tool" data-sim="debroglie3d" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap canvas-3d" id="debroglie3dContainer"></div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Wave Count (n)</span><span id="dbNRead" class="metric-value accent">4.0</span></div>
+              <div class="metric"><span class="metric-label">Boundary Condition</span><span id="dbCond" class="metric-value">2πr = 4.0 λ</span></div>
+              <div class="metric"><span class="metric-label">Stationary Nodes</span><span id="dbNodes" class="metric-value">8 Nodes</span></div>
+              <div class="metric"><span class="metric-label">Interference</span><span id="dbStatus" class="metric-value status-ok">CONSTRUCTIVE</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Wave &amp; Particle Controls</h3>
+              <div class="control-group">
+                <label for="selectDbMode">Wave Form</label>
+                <select id="selectDbMode" class="styled-select">
+                  <option value="standing" selected>Standing Wave: A·sin(nθ)·cos(ωt)</option>
+                  <option value="traveling">Traveling Wave: A·sin(nθ − ωt)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderDbN">Wavelengths Around Ring (n)</label>
+                  <input type="number" id="numDbN" class="sync-num" min="1.0" max="7.0" step="0.1" value="4.0" />
+                </div>
+                <input type="range" id="sliderDbN" min="1.0" max="7.0" step="0.1" value="4.0" />
+              </div>
+              <div class="preset-row">
+                <button id="presetDbInt" class="btn-small" type="button">Integer (n=4.0)</button>
+                <button id="presetDbFrac" class="btn-small" type="button">Mismatch (n=3.5)</button>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>de Broglie Wavelength Calculator (λ = h / p)</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">λ = h / p &nbsp;|&nbsp; Relativistic: p = γmv</p>
+                <div class="control-group">
+                  <label for="dbParticlePreset">Particle Species</label>
+                  <select id="dbParticlePreset" class="styled-select">
+                    <option value="electron" selected>Electron (m<sub>e</sub> = 9.109 × 10⁻³¹ kg)</option>
+                    <option value="proton">Proton (m<sub>p</sub> = 1.673 × 10⁻²⁷ kg)</option>
+                    <option value="neutron">Thermal Neutron (m<sub>n</sub> = 1.675 × 10⁻²⁷ kg)</option>
+                    <option value="baseball">Macroscopic Ball (m = 0.145 kg)</option>
+                  </select>
+                </div>
+                <div class="control-group">
+                  <label for="dbVelInput">Particle Speed v (m/s)</label>
+                  <input type="number" id="dbVelInput" class="mini-input" value="2187691" min="1" step="any" />
+                </div>
+                <div class="calc-row"><span>Momentum p (γmv):</span><strong id="dbMomOut" class="mono">1.993 × 10⁻²⁴ N·s</strong></div>
+                <div class="calc-row"><span>de Broglie Wavelength λ:</span><strong id="dbLamOut" class="mono accent">3.325 Å</strong></div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5B: HEISENBERG DUAL-AXIS GAUSSIANS -->
+      <div id="subtab-heisenberg" class="subtab-content">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-heisenberg">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Heisenberg Uncertainty Principle (1927)</h2>
+                  <span class="sim-badge badge-analytical">Dual-Axis Normalized Fourier Pair</span>
+                </div>
+                <p class="challenge-badge">Two synchronized, independently scaled graphs with dynamic Y-axes so no peak ever clips—highlighting ±1σ intervals (68.27% probability).</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="heisenberg" data-action="notebook">▤ Log</button>
+                <button class="btn-tool" data-sim="heisenberg" data-action="csv">↓ CSV</button>
+                <button class="btn-tool" data-sim="heisenberg" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="dual-canvas-row">
+              <div class="canvas-wrap compact-h">
+                <canvas id="heisenbergXCanvas" aria-label="Position Probability Density"></canvas>
+              </div>
+              <div class="canvas-wrap compact-h">
+                <canvas id="heisenbergPCanvas" aria-label="Momentum Probability Density"></canvas>
+              </div>
+            </div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Position Spread (σ<sub>x</sub>)</span><span id="heisDx" class="metric-value accent">0.80 Å</span></div>
+              <div class="metric"><span class="metric-label">Min Momentum (σ<sub>p</sub>)</span><span id="heisDp" class="metric-value status-warn">6.59 × 10⁻²⁵ N·s</span></div>
+              <div class="metric"><span class="metric-label">Peak |ψ(0)|² / |φ(0)|²</span><span id="heisPeaks" class="metric-value">0.50 Å⁻¹</span></div>
+              <div class="metric"><span class="metric-label">Product σ<sub>x</sub>·σ<sub>p</sub></span><span id="heisProd" class="metric-value status-ok">ħ/2 (Exact)</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Wavepacket Localization</h3>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderHeisDx">Position Uncertainty σ<sub>x</sub> (Å)</label>
+                  <input type="number" id="numHeisDx" class="sync-num" min="0.15" max="3.00" step="0.05" value="0.80" />
+                </div>
+                <input type="range" id="sliderHeisDx" min="0.15" max="3.00" step="0.05" value="0.80" />
+              </div>
+              <div class="preset-row">
+                <button id="presetHeisTight" class="btn-small" type="button">Localized (0.15 Å)</button>
+                <button id="presetHeisMid" class="btn-small" type="button">Atomic (0.80 Å)</button>
+                <button id="presetHeisWide" class="btn-small" type="button">Broad (2.50 Å)</button>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Intrinsic Quantum Limit (Not Just Instrument Error)</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">General states: σ<sub>x</sub>·σ<sub>p</sub> ≥ ħ/2 &nbsp;|&nbsp; Gaussian minimum: σ<sub>x</sub>·σ<sub>p</sub> = ħ/2</p>
+                <div class="calc-row"><span>Electron Velocity Spread σ<sub>p</sub>/m<sub>e</sub>:</span><strong id="heisDv" class="mono accent">7.24 × 10⁵ m/s</strong></div>
+                <div class="calc-row"><span>Numerical Area ∫|ψ|²dx / ∫|φ|²dp:</span><strong id="heisAreas" class="mono status-ok">1.000 / 1.000</strong></div>
+                <p style="margin-top:8px;">Uncertainty is a fundamental Fourier property of matter waves—not merely sloppy laboratory instrumentation. Because <code>φ(p)</code> is the Fourier transform of <code>ψ(x)</code>, compressing a wave in position space mathematically requires a broader band of spatial frequencies (momenta).</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 6: QUANTUM MECHANICAL MODEL                               -->
+    <!-- ================================================================= -->
+    <section id="chapter-6" class="chapter-section">
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-subtab="orbitals">6A • 3D Hydrogenic Orbitals (Unbiased Sampling)</button>
+        <button class="subtab-btn" data-subtab="aufbau">6B • 118-Element Periodic Table &amp; Exchange Energy</button>
+      </div>
+
+      <!-- 6A: 3D HYDROGENIC ORBITALS -->
+      <div id="subtab-orbitals" class="subtab-content active">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-orbital3d">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>3D Hydrogenic Orbital Workbench (|ψ<sub>n,l,m</sub>|²)</h2>
+                  <span class="sim-badge badge-analytical">Unbiased Spherical-CDF Sampling (Web Worker)</span>
+                </div>
+                <p class="challenge-badge">True P(r,θ,φ) = |R<sub>n,l</sub>(r)|²r² · |Y<sub>l,m</sub>(θ,φ)|²sin(θ) sampled off-thread! Compare sampled ⟨r⟩ live against theory ⟨r⟩ = a₀[3n²−l(l+1)]/(2Z).</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="orbital3d" data-action="toggle-play">⏸ Pause</button>
+                <button class="btn-tool" data-sim="orbital3d" data-cam="top">Top</button>
+                <button class="btn-tool" data-sim="orbital3d" data-cam="side">Side</button>
+                <button class="btn-tool" data-sim="orbital3d" data-cam="iso">Iso</button>
+                <button class="btn-tool" data-sim="orbital3d" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="dual-canvas-row">
+              <div class="canvas-wrap canvas-3d compact-h" id="orbital3dContainer"></div>
+              <div class="canvas-wrap compact-h">
+                <canvas id="orbital2DCanvas" aria-label="Radial Distribution and Cross-Section Plot"></canvas>
+              </div>
+            </div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Quantum State</span><span id="orbQnums" class="metric-value accent">n=2, l=0, m=0</span></div>
+              <div class="metric"><span class="metric-label">Theoretical ⟨r⟩</span><span id="orbTheoR" class="metric-value status-ok">6.000 a₀</span></div>
+              <div class="metric"><span class="metric-label">Sampled ⟨r⟩ (Live)</span><span id="orbSampR" class="metric-value">6.000 a₀</span></div>
+              <div class="metric"><span class="metric-label">Nodes (Rad / Ang)</span><span id="orbNodes" class="metric-value status-warn">1 / 0 (Total 1)</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Hydrogenic Wavefunction Controls</h3>
+              <div class="control-group">
+                <label for="selectOrbital">Real Hydrogenic Orbital ψ<sub>n,l,m</sub></label>
+                <select id="selectOrbital" class="styled-select">
+                  <option value="1s">1s  — (n=1, l=0, m=0) • ⟨r⟩ = 1.5 a₀</option>
+                  <option value="2s" selected>2s  — (n=2, l=0, m=0) • ⟨r⟩ = 6.0 a₀</option>
+                  <option value="2pz">2p_z — (n=2, l=1, m=0) • ⟨r⟩ = 5.0 a₀</option>
+                  <option value="2px">2p_x — (n=2, l=1, m=±1 real) • ⟨r⟩ = 5.0 a₀</option>
+                  <option value="3s">3s  — (n=3, l=0, m=0) • ⟨r⟩ = 13.5 a₀</option>
+                  <option value="3pz">3p_z — (n=3, l=1, m=0) • ⟨r⟩ = 12.5 a₀</option>
+                  <option value="3dz2">3d_z² — (n=3, l=2, m=0) • ⟨r⟩ = 10.5 a₀</option>
+                  <option value="3dxy">3d_xy — (n=3, l=2, m=±2 real) • ⟨r⟩ = 10.5 a₀</option>
+                  <option value="3dx2y2">3d_x²−y² — (n=3, l=2, m=±2 real) • ⟨r⟩ = 10.5 a₀</option>
+                </select>
+              </div>
+              <div class="input-grid" style="margin-bottom:12px;">
+                <div>
+                  <label class="mini-label" for="selectOrb2DMode">2D Diagnostic Panel</label>
+                  <select id="selectOrb2DMode" class="styled-select">
+                    <option value="radial" selected>Radial P(r) = r²|R(r)|²</option>
+                    <option value="heatmap">2D Cross-Section Slice</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="mini-label" for="numOrbZ">Nuclear Charge Z</label>
+                  <input type="number" id="numOrbZ" class="mini-input" min="1" max="4" step="1" value="1" />
+                </div>
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderOrbPoints">Sample Points (Seeded)</label>
+                  <input type="number" id="numOrbPoints" class="sync-num" min="4000" max="24000" step="2000" value="12000" />
+                </div>
+                <input type="range" id="sliderOrbPoints" min="4000" max="24000" step="2000" value="12000" />
+              </div>
+              <div class="control-group checkbox-row">
+                <input type="checkbox" id="checkOrbSlice" checked />
+                <label for="checkOrbSlice">Cutaway Octant (Reveal Internal Radial Nodes)</label>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Wavefunction Phase, Nodes &amp; One-Electron Scope</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">⟨r⟩ = a₀·[3n² − l(l+1)] / (2Z) &nbsp;|&nbsp; P(r)dr = |R<sub>n,l</sub>(r)|² r² dr</p>
+                <ul class="symbol-list">
+                  <li><strong>Phase ≠ Electric Charge:</strong> Cyan denotes positive wavefunction sign (<code>ψ &gt; 0</code>) and Amber denotes negative sign (<code>ψ &lt; 0</code>).</li>
+                  <li><strong>Unbiased Sampling:</strong> Radial coordinates are drawn via exact inverse-CDF of <code>r²|R<sub>n,l</sub>(r)|²</code> and angular coordinates from <code>|Y<sub>l,m</sub>(θ,φ)|²sin(θ)</code>—zero envelope tampering.</li>
+                  <li><strong>Scope:</strong> Exact hydrogenic solutions apply strictly to single-electron atoms/ions (H, He⁺, Li²⁺); multi-electron atoms require Hartree–Fock / DFT approximations.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6B: 118-ELEMENT PERIODIC TABLE & EXCHANGE ENERGY -->
+      <div id="subtab-aufbau" class="subtab-content">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-aufbau">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Periodic Table (Z = 1–118), Orbital Filling &amp; Exchange Pairs</h2>
+                  <span class="sim-badge badge-analytical">Verified Experimental Ground States</span>
+                </div>
+                <p class="challenge-badge">Click any element (Z = 1 to 118)! Displays NIST-verified ground-state configurations, all 20 anomalous exceptions, valence boxes &amp; same-spin pair counts.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="aufbau" data-action="csv">↓ CSV (1–118)</button>
+              </div>
+            </div>
+            <div id="periodicGrid" class="periodic-grid" aria-label="Interactive Periodic Table"></div>
+            <div id="orbitalBoxStage" class="orbital-box-stage compact-boxes"></div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Ground-State Config</span><span id="aufbauConfig" class="metric-value accent">[Ar] 3d⁵ 4s¹</span></div>
+              <div class="metric"><span class="metric-label">Unpaired e⁻ (n)</span><span id="aufbauUnpaired" class="metric-value status-ok">6</span></div>
+              <div class="metric"><span class="metric-label">Valence d/f Same-Spin Pairs</span><span id="aufbauExchange" class="metric-value status-warn">10 Pairs</span></div>
+              <div class="metric"><span class="metric-label">Spin-Only μ (Approx.)</span><span id="aufbauMag" class="metric-value">6.93 BM</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Element Selector (Z = 1 to 118)</h3>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderAufbauZ">Element — <strong id="valAufbauName" class="accent">Chromium (Cr)</strong></label>
+                  <input type="number" id="numAufbauZ" class="sync-num" min="1" max="118" step="1" value="24" />
+                </div>
+                <input type="range" id="sliderAufbauZ" min="1" max="118" step="1" value="24" />
+              </div>
+              <div class="preset-row">
+                <button id="presetNBtn" class="btn-small" type="button">N (7)</button>
+                <button id="presetCrBtn" class="btn-small" type="button">Cr (24)*</button>
+                <button id="presetCuBtn" class="btn-small" type="button">Cu (29)*</button>
+                <button id="presetPdBtn" class="btn-small" type="button">Pd (46)*</button>
+                <button id="presetAuBtn" class="btn-small" type="button">Au (79)*</button>
+              </div>
+              <div id="anomalyAlert" class="failure-banner" style="display:none;"></div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Pauli, Hund, Exchange Pairs &amp; Approximations</summary>
+              <div class="dropdown-body">
+                <ul class="symbol-list">
+                  <li><strong>Same-Spin Exchange Pair Count:</strong> <code>N<sub>ex</sub> = C(n<sub>↑</sub>,2) + C(n<sub>↓</sub>,2)</code>. Exchange stabilization is a quantum antisymmetry effect reducing inter-electron repulsion between parallel spins—not classical swapping of balls.</li>
+                  <li><strong>Approximation Note:</strong> Pair counting is a qualitative indicator, not a full Hartree–Fock exchange integral. Spin-only magnetic moment <code>μ = √[n(n+2)] BM</code> neglects orbital angular momentum contributions (significant in lanthanides/actinides).</li>
+                  <li><strong>Reference:</strong> <a href="https://www.nist.gov/pml/periodic-table-elements" target="_blank" rel="noopener">NIST Periodic Table Ground-State Data</a>.</li>
+                </ul>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 7: QUANTUM DYNAMICS (NEW v3.0 EXPANSION)                  -->
+    <!-- ================================================================= -->
+    <section id="chapter-7" class="chapter-section">
+      <div class="subtab-bar">
+        <button class="subtab-btn active" data-subtab="tunneling">7A • Quantum Tunneling Barrier</button>
+        <button class="subtab-btn" data-subtab="resonant">7B • Resonant Double-Barrier Tunneling</button>
+        <button class="subtab-btn" data-subtab="schrodinger">7C • Schrödinger 1D &amp; Harmonic Oscillator</button>
+      </div>
+
+      <!-- 7A: 1D RECTANGULAR BARRIER TUNNELING -->
+      <div id="subtab-tunneling" class="subtab-content active">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-tunneling">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>1D Rectangular Barrier Quantum Tunneling</h2>
+                  <span class="sim-badge badge-analytical">Exact Analytical Scattering</span>
+                </div>
+                <p class="challenge-badge">Supports both sub-barrier tunneling (E &lt; V₀) and above-barrier quantum reflection (E &gt; V₀), verifying R + T = 1 to machine precision.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="tunneling" data-action="notebook">▤ Log</button>
+                <button class="btn-tool" data-sim="tunneling" data-action="csv">↓ CSV</button>
+                <button class="btn-tool" data-sim="tunneling" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="tunnelCanvas" aria-label="1D Quantum Tunneling Plot"></canvas>
+            </div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Transmission (T)</span><span id="tunT" class="metric-value status-ok">0.00%</span></div>
+              <div class="metric"><span class="metric-label">Reflection (R)</span><span id="tunR" class="metric-value status-warn">0.00%</span></div>
+              <div class="metric"><span class="metric-label">Conservation (R + T)</span><span id="tunSum" class="metric-value accent">1.000000</span></div>
+              <div class="metric"><span class="metric-label">Regime</span><span id="tunRegime" class="metric-value">Tunneling (E &lt; V₀)</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Barrier Parameters</h3>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderTunE">Incident Energy E (eV)</label>
+                  <input type="number" id="numTunE" class="sync-num" min="0.2" max="15.0" step="0.1" value="3.5" />
+                </div>
+                <input type="range" id="sliderTunE" min="0.2" max="15.0" step="0.1" value="3.5" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderTunV0">Barrier Height V₀ (eV)</label>
+                  <input type="number" id="numTunV0" class="sync-num" min="1.0" max="15.0" step="0.1" value="5.0" />
+                </div>
+                <input type="range" id="sliderTunV0" min="1.0" max="15.0" step="0.1" value="5.0" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderTunL">Barrier Width L (nm)</label>
+                  <input type="number" id="numTunL" class="sync-num" min="0.05" max="1.20" step="0.01" value="0.30" />
+                </div>
+                <input type="range" id="sliderTunL" min="0.05" max="1.20" step="0.01" value="0.30" />
+              </div>
+              <div class="control-group">
+                <label for="selectTunMass">Particle Mass</label>
+                <select id="selectTunMass" class="styled-select">
+                  <option value="1" selected>Electron (1.0 m<sub>e</sub>)</option>
+                  <option value="0.067">GaAs Effective Electron (0.067 m<sub>e</sub>)</option>
+                  <option value="5">Heavy Quasiparticle (5.0 m<sub>e</sub>)</option>
+                </select>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Exact Analytical Formula (E &lt; V₀ and E &gt; V₀)</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">E &lt; V₀: T = [1 + V₀²·sinh²(κL) / (4E(V₀−E))]⁻¹</p>
+                <p class="formula-box">E &gt; V₀: T = [1 + V₀²·sin²(k₂L) / (4E(E−V₀))]⁻¹</p>
+                <p>Classically, a particle with <code>E &lt; V₀</code> is 100% reflected. Quantum-mechanically, the wavefunction decays exponentially inside the barrier (<code>κ = √[2m(V₀−E)]/ħ</code>) and emerges with finite probability flux <code>T &gt; 0</code>—the physical principle behind scanning tunneling microscopes (STM) and α-decay.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7B: RESONANT DOUBLE-BARRIER TUNNELING -->
+      <div id="subtab-resonant" class="subtab-content">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-resonant">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>Resonant Double-Barrier Quantum Tunneling</h2>
+                  <span class="sim-badge badge-analytical">Transfer-Matrix Scattering</span>
+                </div>
+                <p class="challenge-badge">Flagship advanced lab: Tune Energy E onto a sharp quasi-bound resonance peak where two opaque barriers suddenly transmit near 100%!</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="resonant" data-action="notebook">▤ Log</button>
+                <button class="btn-tool" data-sim="resonant" data-action="csv">↓ CSV</button>
+                <button class="btn-tool" data-sim="resonant" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="resonantCanvas" aria-label="Resonant Double Barrier Transmission Spectrum"></canvas>
+            </div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Transmission T(E)</span><span id="resT" class="metric-value status-ok">0.00%</span></div>
+              <div class="metric"><span class="metric-label">Reflection R(E)</span><span id="resR" class="metric-value status-warn">0.00%</span></div>
+              <div class="metric"><span class="metric-label">Probability R + T</span><span id="resSum" class="metric-value accent">1.000000</span></div>
+              <div class="metric"><span class="metric-label">Nearest Resonance E*</span><span id="resPeakE" class="metric-value">— eV</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Double-Barrier Heterostructure</h3>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderResE">Electron Energy E (eV)</label>
+                  <input type="number" id="numResE" class="sync-num" min="0.1" max="8.0" step="0.0001" value="1.20" />
+                </div>
+                <input type="range" id="sliderResE" min="0.1" max="8.0" step="0.0001" value="1.20" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderResV">Barrier Height V₁ = V₂ (eV)</label>
+                  <input type="number" id="numResV" class="sync-num" min="1.5" max="10.0" step="0.1" value="5.0" />
+                </div>
+                <input type="range" id="sliderResV" min="1.5" max="10.0" step="0.1" value="5.0" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderResB">Barrier Width b (nm)</label>
+                  <input type="number" id="numResB" class="sync-num" min="0.08" max="0.45" step="0.01" value="0.20" />
+                </div>
+                <input type="range" id="sliderResB" min="0.08" max="0.45" step="0.01" value="0.20" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderResW">Well Separation w (nm)</label>
+                  <input type="number" id="numResW" class="sync-num" min="0.25" max="1.20" step="0.02" value="0.60" />
+                </div>
+                <input type="range" id="sliderResW" min="0.25" max="1.20" step="0.02" value="0.60" />
+              </div>
+              <div class="preset-row">
+                <button id="snapResPeakBtn" class="btn-primary" type="button">◎ Snap to Resonance Peak</button>
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Transfer-Matrix Method &amp; Resonant Tunneling Diodes</summary>
+              <div class="dropdown-body">
+                <p>Solved via exact 2×2 complex wavefunction continuity transfer matrices across all four potential boundaries. When incident energy matches a quasi-bound standing-wave level in the central well, reflected waves from both barriers interfere destructively, driving transmission toward unity (the quantum analog of a Fabry–Pérot optical cavity).</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7C: SCHRÖDINGER 1D & HARMONIC OSCILLATOR -->
+      <div id="subtab-schrodinger" class="subtab-content">
+        <div class="lab-grid">
+          <div class="sim-card" id="stage-schrodinger">
+            <div class="sim-header">
+              <div>
+                <div class="title-row">
+                  <h2>1D Time-Independent Schrödinger Equation Lab</h2>
+                  <span class="sim-badge badge-analytical">Exact Eigenstates + Numerical Solver</span>
+                </div>
+                <p class="challenge-badge">Inspect exact energy eigenvalues E<sub>n</sub>, wavefunctions ψ<sub>n</sub>(x), probability densities |ψ<sub>n</sub>(x)|², and numerical normalization ∫|ψ<sub>n</sub>|²dx = 1.</p>
+              </div>
+              <div class="sim-toolbar">
+                <button class="btn-tool" data-sim="schrodinger" data-action="csv">↓ CSV</button>
+                <button class="btn-tool" data-sim="schrodinger" data-action="fullscreen">⛶</button>
+              </div>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="schrodCanvas" aria-label="1D Schrödinger Eigenstates Plot"></canvas>
+            </div>
+            <div class="telemetry-bar cols-4">
+              <div class="metric"><span class="metric-label">Eigenvalue E<sub>n</sub></span><span id="schrodE" class="metric-value accent">0.376 eV</span></div>
+              <div class="metric"><span class="metric-label">Quantum State</span><span id="schrodN" class="metric-value">n = 1</span></div>
+              <div class="metric"><span class="metric-label">Interior Nodes</span><span id="schrodNodes" class="metric-value status-warn">0</span></div>
+              <div class="metric"><span class="metric-label">Norm ∫|ψ|²dx</span><span id="schrodNorm" class="metric-value status-ok">1.0000</span></div>
+            </div>
+          </div>
+
+          <div class="control-panel">
+            <div class="panel-box">
+              <h3>Potential &amp; Eigenstate Controls</h3>
+              <div class="control-group">
+                <label for="selectSchrodModel">Quantum Potential V(x)</label>
+                <select id="selectSchrodModel" class="styled-select">
+                  <option value="infwell" selected>Infinite Potential Well (Particle in a Box)</option>
+                  <option value="finwell">Finite Square Well (Evanescent Tails)</option>
+                  <option value="qho">Quantum Harmonic Oscillator (½mω²x²)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderSchrodN">Quantum Level n</label>
+                  <input type="number" id="numSchrodN" class="sync-num" min="1" max="6" step="1" value="1" />
+                </div>
+                <input type="range" id="sliderSchrodN" min="1" max="6" step="1" value="1" />
+              </div>
+              <div class="control-group">
+                <div class="control-head">
+                  <label for="sliderSchrodL">Well Width L / Scale (nm)</label>
+                  <input type="number" id="numSchrodL" class="sync-num" min="0.4" max="2.0" step="0.05" value="1.0" />
+                </div>
+                <input type="range" id="sliderSchrodL" min="0.4" max="2.0" step="0.05" value="1.0" />
+              </div>
+            </div>
+
+            <details class="lab-dropdown" open>
+              <summary>Bound-State Eigenvalues &amp; Zero-Point Energy</summary>
+              <div class="dropdown-body">
+                <p class="formula-box">Infinite Well: E<sub>n</sub> = n²h² / (8mL²) &nbsp;|&nbsp; QHO: E<sub>v</sub> = (v + ½)ħω</p>
+                <p>Notice that in all confining potentials, the ground-state energy is strictly positive (<strong>zero-point energy</strong>), directly reflecting Heisenberg's uncertainty relation. In the finite square well, the wavefunction penetrates exponentially into the classically forbidden walls.</p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- CHAPTER 8: QUANTUM INTERFERENCE (DOUBLE-SLIT EXPERIMENT)          -->
+    <!-- ================================================================= -->
+    <section id="chapter-8" class="chapter-section">
+      <div class="lab-grid">
+        <div class="sim-card" id="stage-doubleslit">
+          <div class="sim-header">
+            <div>
+              <div class="title-row">
+                <h2>Quantum Double-Slit Interference Experiment</h2>
+                <span class="sim-badge badge-numerical">Far-Field Fraunhofer + Single-Quantum Events</span>
+              </div>
+              <p class="challenge-badge">Watch individual particle impacts build an interference pattern! Increase Which-Path Distinguishability (D) to observe physical decoherence erase the fringes.</p>
+            </div>
+            <div class="sim-toolbar">
+              <button class="btn-tool" data-sim="doubleslit" data-action="toggle-play">⏸ Pause</button>
+              <button class="btn-tool" data-sim="doubleslit" data-action="reset">↺ Clear Hits</button>
+              <button class="btn-tool" data-sim="doubleslit" data-action="csv">↓ CSV</button>
+              <button class="btn-tool" data-sim="doubleslit" data-action="fullscreen">⛶</button>
+            </div>
+          </div>
+          <div class="canvas-wrap">
+            <canvas id="doubleSlitCanvas" aria-label="Double Slit Interference Screen and Distribution"></canvas>
+          </div>
+          <div class="telemetry-bar cols-4">
+            <div class="metric"><span class="metric-label">Detected Quanta</span><span id="dsCount" class="metric-value accent">0</span></div>
+            <div class="metric"><span class="metric-label">Fringe Spacing Δy</span><span id="dsSpacing" class="metric-value status-ok">0.00 mm</span></div>
+            <div class="metric"><span class="metric-label">Fringe Visibility V</span><span id="dsVis" class="metric-value">1.00</span></div>
+            <div class="metric"><span class="metric-label">D² + V² Complementarity</span><span id="dsComp" class="metric-value accent">1.00</span></div>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <div class="panel-box">
+            <h3>Interferometer Controls</h3>
+            <div class="control-group">
+              <div class="control-head">
+                <label for="sliderDsLam">Wavelength λ (nm)</label>
+                <input type="number" id="numDsLam" class="sync-num" min="380" max="700" step="5" value="532" />
+              </div>
+              <input type="range" id="sliderDsLam" min="380" max="700" step="5" value="532" />
+            </div>
+            <div class="control-group">
+              <div class="control-head">
+                <label for="sliderDsD">Slit Separation d (μm)</label>
+                <input type="number" id="numDsD" class="sync-num" min="20" max="150" step="2" value="60" />
+              </div>
+              <input type="range" id="sliderDsD" min="20" max="150" step="2" value="60" />
+            </div>
+            <div class="control-group">
+              <div class="control-head">
+                <label for="sliderDsA">Slit Width a (μm)</label>
+                <input type="number" id="numDsA" class="sync-num" min="4" max="18" step="1" value="12" />
+              </div>
+              <input type="range" id="sliderDsA" min="4" max="18" step="1" value="12" />
+            </div>
+            <div class="control-group">
+              <div class="control-head">
+                <label for="sliderDsDist">Screen Distance L (m)</label>
+                <input type="number" id="numDsDist" class="sync-num" min="0.5" max="3.0" step="0.1" value="1.5" />
+              </div>
+              <input type="range" id="sliderDsDist" min="0.5" max="3.0" step="0.1" value="1.5" />
+            </div>
+            <div class="control-group">
+              <div class="control-head">
+                <label for="sliderDsPath">Which-Path Distinguishability D (%)</label>
+                <input type="number" id="numDsPath" class="sync-num" min="0" max="100" step="5" value="0" />
+              </div>
+              <input type="range" id="sliderDsPath" min="0" max="100" step="5" value="0" />
+            </div>
+            <div class="preset-row">
+              <button id="dsBurstBtn" class="btn-primary" type="button">+500 Quanta</button>
+              <button id="dsWavePreset" class="btn-small" type="button">Full Interference (D=0)</button>
+              <button id="dsPathPreset" class="btn-small" type="button">Which-Path (D=100%)</button>
+            </div>
+          </div>
+
+          <details class="lab-dropdown" open>
+            <summary>Fraunhofer Model &amp; Physical Decoherence</summary>
+            <div class="dropdown-body">
+              <p class="formula-box">I(y) ∝ sinc²(β) · [1 + V·cos(2α)] &nbsp;|&nbsp; V = √(1 − D²)</p>
+              <p><strong>Model Disclosure:</strong> Uses the far-field Fraunhofer diffraction approximation (<code>β = πa·sinθ/λ</code>, <code>α = πd·sinθ/λ</code>) with Monte-Carlo single-event detection hits.</p>
+              <p style="margin-top:8px;"><strong>Measurement Note:</strong> Destroying interference requires physical interaction that entangles the particle's path with a detector/environment (decoherence)—it does <em>not</em> require human consciousness.</p>
+            </div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- Closing Footer & Tagline -->
+    <footer class="site-footer">
+      <div class="footer-rule"></div>
+      <p class="footer-tagline">Exploring the Fundamental Architecture of Reality</p>
+      <p class="footer-meta mono">EIGENFRONT &nbsp;•&nbsp; NIST CODATA 2022 Constants &nbsp;•&nbsp; Accuracy • Curiosity • Interactivity • Transparency</p>
+    </footer>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- DRAWERS & MODALS (CONSTANTS, BENCHMARKS, TIMELINE, CHALLENGES, ETC) -->
+  <!-- =================================================================== -->
+
+  <!-- Constants & Unit Converter Drawer -->
+  <aside id="constantsDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>NIST CODATA 2022 &amp; Converters</h3>
+      <button id="closeConstantsBtn" class="btn-small" type="button">✕</button>
+    </div>
+    <div class="drawer-body">
+      <h4>Fundamental Physical Constants</h4>
+      <ul class="const-list mono">
+        <li><span>Planck (h)</span><strong>6.62607015 × 10⁻³⁴ J·s</strong></li>
+        <li><span>Reduced (ħ)</span><strong>1.05457182 × 10⁻³⁴ J·s</strong></li>
+        <li><span>Speed of Light (c)</span><strong>2.99792458 × 10⁸ m/s</strong></li>
+        <li><span>Elem. Charge (e)</span><strong>1.602176634 × 10⁻¹⁹ C</strong></li>
+        <li><span>Electron Mass (m<sub>e</sub>)</span><strong>9.10938371 × 10⁻³¹ kg</strong></li>
+        <li><span>Proton Mass (m<sub>p</sub>)</span><strong>1.67262193 × 10⁻²⁷ kg</strong></li>
+        <li><span>Bohr Radius (a₀)</span><strong>0.52917721 Å</strong></li>
+        <li><span>Rydberg (R<sub>∞</sub>)</span><strong>1.09737316 × 10⁷ m⁻¹</strong></li>
+        <li><span>Boltzmann (k<sub>B</sub>)</span><strong>1.380649 × 10⁻²³ J/K</strong></li>
+        <li><span>Stefan–Boltzmann (σ)</span><strong>5.67037442 × 10⁻⁸ W/m²K⁴</strong></li>
+      </ul>
+
+      <h4>Energy Converter (eV ↔ J)</h4>
+      <div class="converter-box">
+        <label for="convEv">Electron-volts (eV)</label>
+        <input type="number" id="convEv" value="13.6057" step="any" />
+        <label for="convJ">Joules (J)</label>
+        <input type="text" id="convJ" readonly />
+      </div>
+
+      <h4>Wavelength Converter (Å ↔ nm)</h4>
+      <div class="converter-box">
+        <label for="convAng">Angstroms (Å)</label>
+        <input type="number" id="convAng" value="6561.1" step="any" />
+        <label for="convNm">Nanometers (nm)</label>
+        <input type="text" id="convNm" readonly />
+      </div>
+
+      <h4>Mass-Energy Converter (u ↔ MeV/c²)</h4>
+      <div class="converter-box">
+        <label for="convU">Atomic Mass Units (u)</label>
+        <input type="number" id="convU" value="1.0000" step="any" />
+        <label for="convMeV">Energy Equivalent (MeV/c²)</label>
+        <input type="text" id="convMeV" readonly />
+      </div>
+    </div>
+  </aside>
+
+  <!-- Scientific Research Notebook Drawer -->
+  <aside id="notebookDrawer" class="drawer" aria-hidden="true">
+    <div class="drawer-header">
+      <h3>Scientific Research Notebook</h3>
+      <button id="closeNotebookBtn" class="btn-small" type="button">✕</button>
+    </div>
+    <div class="drawer-body">
+      <p class="muted" style="font-size:0.82rem;">Log snapshots from any experiment using the <strong>▤ Log</strong> toolbar button, add hypotheses or observations, and export your lab dataset.</p>
+      <div class="converter-box">
+        <label for="notebookNoteInput">Observation / Hypothesis for Next Snapshot</label>
+        <textarea id="notebookNoteInput" rows="2" class="note-textarea" placeholder="e.g., Observed Balmer-α shift when enabling reduced mass..."></textarea>
+        <div class="preset-row">
+          <button id="nbExportJsonBtn" class="btn-small" type="button">↓ Export JSON</button>
+          <button id="nbExportCsvBtn" class="btn-small" type="button">↓ Export CSV</button>
+          <button id="nbClearBtn" class="btn-small" type="button">Clear All</button>
+        </div>
+      </div>
+      <div id="notebookEntries" class="notebook-entries"></div>
+    </div>
+  </aside>
+
+  <!-- Computational Benchmark Results Modal -->
+  <div id="benchmarkModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <div>
+          <h3>Computational Benchmark Results</h3>
+          <p class="muted" style="font-size:0.83rem;">Internal automated verification of analytical formulas, statistical distributions, boundary conditions, and conservation laws (distinct from independent experimental certification).</p>
+        </div>
+        <button id="closeBenchmarksBtn" class="btn-small" type="button">✕ Close</button>
+      </div>
+      <div id="benchmarkResults" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Atomic Evolution Timeline Modal -->
+  <div id="timelineModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <div>
+          <h3>Atomic Evolution Timeline (1808 → Modern Quantum Mechanics)</h3>
+          <p class="muted" style="font-size:0.83rem;">Click any milestone to jump straight into its interactive laboratory.</p>
+        </div>
+        <button id="closeTimelineBtn" class="btn-small" type="button">✕ Close</button>
+      </div>
+      <div class="modal-body timeline-list" id="timelineList"></div>
+    </div>
+  </div>
+
+  <!-- Experimental Challenge Mode Modal -->
+  <div id="challengeModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <div>
+          <h3>Experimental Challenge Mode (Synthetic Unknowns)</h3>
+          <p class="muted" style="font-size:0.83rem;">Solve quantitative physics unknowns using EIGENFRONT's models. Note: These are synthetic mathematical challenges, not raw physical laboratory measurements.</p>
+        </div>
+        <button id="closeChallengeBtn" class="btn-small" type="button">✕ Close</button>
+      </div>
+      <div class="modal-body" id="challengeBody"></div>
+    </div>
+  </div>
+
+  <!-- About EIGENFRONT Modal -->
+  <div id="aboutModal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card wide-modal">
+      <div class="modal-header">
+        <div>
+          <h3>About EIGENFRONT</h3>
+          <p class="muted" style="font-size:0.83rem;">Computational Exploration of Matter and Quantum Phenomena</p>
+        </div>
+        <button id="closeAboutBtn" class="btn-small" type="button">✕ Close</button>
+      </div>
+      <div class="modal-body doc-sections">
+        <p><strong>Vision &amp; Scope:</strong> EIGENFRONT is an interactive computational physics observatory spanning 8 chapters—from classical subatomic discovery and Rutherford scattering to hydrogenic wavefunctions, quantum tunneling, resonant heterostructures, and single-quantum interference.</p>
+        <p><strong>Scientific Transparency &amp; Limitations:</strong> All constants derive from NIST CODATA 2022. Every experiment explicitly labels whether it is a <em>Historical Conceptual Model</em>, <em>Schematic Visualization</em>, <em>Analytical Physical Model</em>, or <em>Numerical Simulation</em>. Multi-electron correlations, relativistic QED/Dirac corrections, and detector systematics are outside the single-particle scope of these educational models.</p>
+        <p><strong>Technology Stack &amp; Offline Operation:</strong> Built with modular vanilla ES6 JavaScript (`physics.js`, `orbital.worker.js`, `sim2d.js`, `sim3d.js`, `app.js`), HTML5 High-DPI Canvas, Web Workers, and optional Three.js WebGL scenes with automatic graceful 2D fallback if WebGL or external CDNs are unavailable.</p>
+        <p><strong>Attribution &amp; Transparency Disclosure:</strong> Concept, project direction, physics requirements, integration, and testing by the project creator, developed iteratively with assisted coding and technical auditing.</p>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
